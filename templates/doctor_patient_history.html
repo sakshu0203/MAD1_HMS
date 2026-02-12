@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="dashboard">
+  <header>
+    <h2>Patient Medical History</h2>
+<<<<<<< HEAD
+<<<<<<< HEAD
+    <a class="button" href="{{ url_for('doctor_dashboard') }}">&larr; Back to Dashboard</a>
+=======
+    <a class="button" href="{{ back_url if back_url is defined else url_for('doctor_dashboard') }}">&larr; {{ back_label if back_label is defined else 'Back to Dashboard' }}</a>
+>>>>>>> 9fd93c6 (Milestone-HMS Patient-Dashboard-Management)
+=======
+    <a class="button" href="{{ back_url if back_url is defined else url_for('doctor_dashboard') }}">
+      &larr; {{ back_label if back_label is defined else 'Back to Dashboard' }}
+    </a>
+>>>>>>> 0f3d9d4 (Final project submission)
+  </header>
+
+  <div class="card">
+    <h3>Patient Information</h3>
+    <div class="grid">
+      <div>
+        <strong>Name:</strong>
+        <p>{{ patient.name }}</p>
+      </div>
+      <div>
+        <strong>Email:</strong>
+        <p>{{ patient.email }}</p>
+      </div>
+      <div>
+        <strong>Phone:</strong>
+        <p>{{ patient.phone or 'N/A' }}</p>
+      </div>
+      <div>
+        <strong>Age:</strong>
+        <p>{{ patient.age or 'N/A' }}</p>
+      </div>
+      <div>
+        <strong>Patient ID:</strong>
+        <p>#{{ patient.id }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Appointment History</h3>
+    {% if appointments %}
+      <table>
+        <thead>
+          <tr>
+            <th>Date & Time</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Diagnosis</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appt in appointments %}
+            <tr>
+              <td>{{ appt.scheduled_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+              <td>{{ appt.reason or 'N/A' }}</td>
+              <td>
+                <span class="badge {% if appt.status == 'completed' %}success{% elif appt.status == 'cancelled' %}danger{% else %}warning{% endif %}">
+                  {{ appt.status.title() }}
+                </span>
+              </td>
+              <td>
+                {{ appt.diagnosis[:50] + '...' if appt.diagnosis and appt.diagnosis|length > 50 else (appt.diagnosis or 'N/A') }}
+              </td>
+              <td class="table-actions">
+                <a href="{{ url_for('doctor_appointment_detail', appointment_id=appt.id) }}">View Details</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No appointment history found for this patient.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

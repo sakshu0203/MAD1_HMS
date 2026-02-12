@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card centered">
+  <h2 style="text-align:center; margin-bottom:12px;">Patient Registration</h2>
+  <form method="post">
+    <label>Full Name</label>
+      <input type="text" name="name" required placeholder="Enter your full name">
+    <label>Email Address
+      <input type="email" name="email" required placeholder="Enter your email">
+    </label>
+    <label>Contact number
+      <input type="text" name="phone" placeholder="+91 ">
+    </label>
+    <label>Age
+      <input type="number" name="age" min="1" max="120">
+    </label>
+    <label>Password
+      <input type="password" name="password" required>
+    </label>
+    <label>Confirm Password
+      <input type="password" name="confirm_password" required>
+    </label>
+    <button type="submit" 
+        style="background:#6a4bc3; color:white; padding:10px 18px; 
+               border:none; border-radius:8px; cursor:pointer;
+               margin-top:10px;">
+        Create Account
+    </button>
+  </form>
+  <p class="muted">Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+</section>
+{% endblock %}

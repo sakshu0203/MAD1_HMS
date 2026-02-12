@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card centered">
+  <h2>{{ "Edit Doctor" if is_edit else "Add Doctor" }}</h2>
+  
+  <form method="post">
+    <label>Full Name
+      <input type="text" name="name" value="{{ doctor.name if doctor else '' }}" required>
+    </label>
+
+    <label>Email
+      <input type="email" name="email" value="{{ doctor.email if doctor else '' }}" required>
+    </label>
+
+    <label>Specialization
+      <input type="text" name="specialization" value="{{ (doctor.specialization or '') if doctor else '' }}" placeholder="Cardiologist, Neurologist, ...">
+    </label>
+
+    <label>Phone
+      <input type="text" name="phone" value="{{ (doctor.phone or '') if doctor else '' }}" placeholder="+91 98765 43210">
+    </label>
+
+    <label>Password
+      <input type="password" name="password" {% if not is_edit %}required{% endif %} placeholder="{{ 'Leave blank to keep current password' if is_edit else '' }}">
+    </label>
+
+    {% if not is_edit and mail_enabled %}
+      <label>
+        <input type="checkbox" name="send_email" value="1"> Send login credentials via email
+      </label>
+    {% endif %}
+
+    <button type="submit">{{ "Update Doctor" if is_edit else "Create Doctor" }}</button>
+  </form>
+
+  <p class="muted">
+    <a href="{{ url_for('admin_dashboard') }}">&larr; Back to dashboard</a>
+  </p>
+</section>
+{% endblock %}

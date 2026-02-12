@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="dashboard">
+  <header>
+    <h2>Your Appointments</h2>
+    <nav>
+      <a href="{{ url_for('patient_appointments', scope='upcoming') }}">Upcoming</a> |
+      <a href="{{ url_for('patient_appointments', scope='past') }}">Past</a>
+    </nav>
+  </header>
+
+  <div class="card">
+    {% if appointments %}
+      <ul class="list">
+        {% for appt in appointments %}
+          <li>
+            <div><strong>Dr. {{ appt.doctor.name }}</strong> — {{ appt.doctor.specialization or 'General' }}</div>
+            <div>When: {{ appt.scheduled_at.strftime('%Y-%m-%d %H:%M') }}</div>
+            <div>Status: {{ appt.status.title() }}</div>
+            <div>Reason: {{ appt.reason or '—' }}</div>
+
+            {% if appt.status == 'completed' %}
+              <div><strong>Diagnosis:</strong> {{ appt.diagnosis or '—' }}</div>
+              <div><strong>Treatment:</strong> {{ appt.treatment or '—' }}</div>
+              <div><strong>Prescriptions:</strong> {{ appt.prescriptions or '—' }}</div>
+              <div><strong>Notes:</strong> {{ appt.notes or '—' }}</div>
+            {% endif %}
+
+            {% if appt.status != 'cancelled' and appt.status != 'completed' %}
+              <details>
+                <summary>Manage</summary>
+                <form method="post" action="{{ url_for('patient_reschedule_appointment', appointment_id=appt.id) }}">
+                  <label>New date <input type="date" name="new_date" required></label>
+                  <label>New time <input type="time" name="new_time" required></label>
+                  <button type="submit">Reschedule</button>
+                </form>
+                <form method="post" action="{{ url_for('patient_cancel_appointment', appointment_id=appt.id) }}" style="margin-top:8px;">
+                  <button type="submit">Cancel Appointment</button>
+                </form>
+              </details>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No appointments found.</p>
+    {% endif %}
+    <p><a href="{{ url_for('patient_dashboard') }}">Back to dashboard</a></p>
+  </div>
+</section>
+{% endblock %}

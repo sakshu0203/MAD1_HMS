@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="dashboard">
+  <header>
+    <h2>Dr. {{ doctor.name }}</h2>
+    <div>{{ doctor.specialization or 'General' }}</div>
+    <div>{{ doctor.email }}</div>
+  </header>
+
+  <div class="card">
+    <h3>Availability (next 7 days)</h3>
+    {% if availability %}
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for slot in availability %}
+            <tr>
+              <td>{{ slot.date.strftime('%Y-%m-%d') }}</td>
+              <td>{{ slot.start_time.strftime('%H:%M') }}</td>
+              <td>{{ slot.end_time.strftime('%H:%M') }}</td>
+              <td>
+                <form method="post" action="{{ url_for('patient_book_appointment') }}">
+                  <input type="hidden" name="doctor_id" value="{{ doctor.id }}">
+                  <input type="hidden" name="date" value="{{ slot.date.strftime('%Y-%m-%d') }}">
+                  <input type="hidden" name="time" value="{{ slot.start_time.strftime('%H:%M') }}">
+                  <input type="text" name="reason" placeholder="Reason (optional)">
+                  <button type="submit">Book</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No availability published for the next 7 days.</p>
+    {% endif %}
+    <p><a href="{{ url_for('patient_doctors') }}">← Back to doctors</a></p>
+  </div>
+</section>
+{% endblock %}

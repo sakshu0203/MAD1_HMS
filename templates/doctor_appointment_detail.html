@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="dashboard">
+  <header>
+    <h2>Appointment Details</h2>
+    <a class="button" href="{{ url_for('doctor_dashboard') }}">&larr; Back to Dashboard</a>
+  </header>
+
+  <!-- Appointment Information -->
+  <div class="card">
+    <h3>Appointment Information</h3>
+    <div class="grid">
+      <div>
+        <strong>Date & Time:</strong>
+        <p>{{ appointment.scheduled_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+      </div>
+      <div>
+        <strong>Patient:</strong>
+        <p>
+          {{ appointment.patient.name }}
+          <a href="{{ url_for('doctor_patient_history', patient_id=appointment.patient_id) }}">View History</a>
+        </p>
+      </div>
+      <div>
+        <strong>Status:</strong>
+        <p>
+          <span class="badge {% if appointment.status == 'completed' %}success{% elif appointment.status == 'cancelled' %}danger{% else %}warning{% endif %}">
+            {{ appointment.status.title() }}
+          </span>
+        </p>
+      </div>
+    </div>
+    <div>
+      <strong>Reason:</strong>
+      <p>{{ appointment.reason or 'N/A' }}</p>
+    </div>
+  </div>
+
+  <!-- Medical Information Update Form -->
+  <div class="card">
+    <h3>Medical Information</h3>
+    <form method="post" action="{{ url_for('doctor_update_appointment', appointment_id=appointment.id) }}">
+      
+      <div class="form-group">
+        <label>Status
+          <select name="status" required>
+            <option value="scheduled" {% if appointment.status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+            <option value="completed" {% if appointment.status == 'completed' %}selected{% endif %}>Completed</option>
+            <option value="cancelled" {% if appointment.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Diagnosis
+          <textarea name="diagnosis" rows="4" placeholder="Enter diagnosis...">{{ appointment.diagnosis or '' }}</textarea>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Treatment
+          <textarea name="treatment" rows="4" placeholder="Enter treatment plan...">{{ appointment.treatment or '' }}</textarea>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Prescriptions
+          <textarea name="prescriptions" rows="4" placeholder="Enter prescriptions...">{{ appointment.prescriptions or '' }}</textarea>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Notes
+          <textarea name="notes" rows="3" placeholder="Additional notes...">{{ appointment.notes or '' }}</textarea>
+        </label>
+      </div>
+
+      <button type="submit">Update Appointment</button>
+    </form>
+  </div>
+
+  <!-- Display Current Medical Information -->
+  {% if appointment.diagnosis or appointment.treatment or appointment.prescriptions %}
+    <div class="card">
+      <h3>Current Medical Information</h3>
+      {% if appointment.diagnosis %}
+        <div>
+          <strong>Diagnosis:</strong>
+          <p>{{ appointment.diagnosis }}</p>
+        </div>
+      {% endif %}
+      {% if appointment.treatment %}
+        <div>
+          <strong>Treatment:</strong>
+          <p>{{ appointment.treatment }}</p>
+        </div>
+      {% endif %}
+      {% if appointment.prescriptions %}
+        <div>
+          <strong>Prescriptions:</strong>
+          <p>{{ appointment.prescriptions }}</p>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+</section>
+{% endblock %}

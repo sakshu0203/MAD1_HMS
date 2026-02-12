@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="dashboard">
+  <header>
+    <h2>Find Doctors</h2>
+  </header>
+
+  <div class="card">
+    <form method="get" action="{{ url_for('patient_doctors') }}">
+      <input type="text" name="q" placeholder="Search by name or email" value="{{ query }}">
+      <input type="text" name="specialization" placeholder="Specialization" value="{{ specialization }}">
+      <button type="submit">Search</button>
+      <a href="{{ url_for('patient_dashboard') }}">Back</a>
+    </form>
+
+    {% if doctors %}
+      <ul class="list">
+        {% for doctor in doctors %}
+          <li>
+            <strong>{{ doctor.name }}</strong>
+            <div>{{ doctor.specialization or 'General' }}</div>
+            <div>{{ doctor.email }}</div>
+            <div><a href="{{ url_for('patient_doctor_detail', doctor_id=doctor.id) }}">View & Book</a></div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No doctors found.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

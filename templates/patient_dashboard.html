@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="dashboard">
+
+  <header>
+    <h2 style="text-align:center; margin-bottom:20px;">Patient Dashboard</h2>
+  </header>
+
+  <div class="card">
+    <h3 style="text-align:center; margin-bottom:15px;">Available Doctors</h3>
+
+    {% if doctors %}
+      <ul class="list">
+        {% for doctor in doctors %}
+          <li style="padding:20px; border-radius:12px; background:#f4eaff; margin-bottom:12px;">
+            <strong style="font-size:18px;">{{ doctor.name }}</strong>
+            <div class="muted">{{ doctor.specialization or 'General' }}</div>
+            <div class="muted">{{ doctor.email }}</div>
+
+            <!-- Correct Book Button -->
+            <div style="margin-top:10px; text-align:right;">
+              <a href="{{ url_for('patient_doctor_detail', doctor_id=doctor.id) }}"
+                 style="
+                   background:#7f5af0;
+                   color:white;
+                   padding:8px 14px;
+                   border-radius:6px;
+                   text-decoration:none;">
+                Book Appointment
+              </a>
+            </div>
+
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Doctors will appear here once added by the admin.</p>
+    {% endif %}
+  </div>
+
+  <!-- Links to Appointments + History -->
+  <div style="text-align:center; margin-top:25px;">
+    <a href="{{ url_for('patient_appointments') }}"
+       style="padding:10px 20px; background:#6a4bc3; color:#fff; border-radius:8px; text-decoration:none;">
+      View My Appointments
+    </a>
+  </div>
+
+</section>
+
+{% endblock %}

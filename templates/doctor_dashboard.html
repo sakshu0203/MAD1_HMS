@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="dashboard">
+  <header>
+    <h2 class="page-title">Doctor Dashboard</h2>
+    <div class="header-actions">
+      <a class="button" href="{{ url_for('doctor_availability') }}">Manage Availability</a>
+      <a class="button" href="{{ url_for('doctor_patients_list') }}">View Patients</a>
+    </div>
+  </header>
+
+  <!-- Stats -->
+  <div class="grid">
+    <div class="stat-card">
+      <span>Today's Appointments</span>
+      <strong>{{ today_appointments }}</strong>
+    </div>
+  </div>
+
+  <!-- Appointments -->
+  <div class="card">
+    <div class="card-header flex-row">
+      <h3>My Appointments</h3>
+      <div class="filters">
+        <form method="get" class="appointment-filters">
+          <label>
+            <span class="muted">View</span>
+            <select name="view">
+              <option value="daily" {% if view_type == "daily" %}selected{% endif %}>Daily</option>
+              <option value="weekly" {% if view_type == "weekly" %}selected{% endif %}>Weekly</option>
+            </select>
+          </label>
+          <label>
+            <span class="muted">Date</span>
+            <input type="date" name="date" value="{{ date_filter }}">
+          </label>
+          <button type="submit">View</button>
+        </form>
+      </div>
+    </div>
+
+    {% if appointments %}
+      <table>
+        <thead>
+          <tr>
+            <th>Date & Time</th>
+            <th>Patient</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appt in appointments %}
+            <tr>
+              <td>{{ appt.scheduled_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+              <td>
+                <strong>{{ appt.patient.name }}</strong>
+                <div class="muted">#{{ appt.patient.id }}</div>
+              </td>
+              <td>{{ appt.reason or 'N/A' }}</td>
+              <td>
+                <span class="badge {% if appt.status == 'completed' %}success{% elif appt.status == 'cancelled' %}danger{% else %}warning{% endif %}">
+                  {{ appt.status.title() }}
+                </span>
+              </td>
+              <td class="table-actions">
+                <a href="{{ url_for('doctor_appointment_detail', appointment_id=appt.id) }}">View Details</a>
+                <a href="{{ url_for('doctor_patient_history', patient_id=appt.patient_id) }}">History</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No appointments found for the selected period.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

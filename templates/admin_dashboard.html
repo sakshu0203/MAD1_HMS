@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="dashboard">
+
+  <!-- HEADER -->
+  <header>
+    <h2 class=""page title>Admin Dashboard</h2>
+    <a class="button"
+      href="{{ url_for('admin_appointments') }}"
+      style="background:#6a4bc3; color:white; padding:10px 18px; border-radius:8px;">
+      View All Appointments
+    </a>
+
+  </header>
+
+  <!-- STAT CARDS -->
+  <div class="grid">
+    <div class="stat-card">
+      <span>Total Doctors</span>
+      <strong>{{ doctor_count }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Total Patients</span>
+      <strong>{{ patient_count }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Total Appointments</span>
+      <strong>{{ appointment_count }}</strong>
+    </div>
+  </div>
+
+  <!-- DOCTOR DIRECTORY -->
+  <div class="card">
+    <div class="card-header flex-row">
+    <h3 class="section-title">Doctor Directory</h3>
+    <a class="button primary" href="{{ url_for('add_doctor') }}">Add Doctor</a>
+</div>
+
+
+    <form method="get" class="filters">
+      <input type="text" name="doctor_query" placeholder="Search name or email" value="{{ doctor_query }}">
+      <input type="text" name="specialization_filter" placeholder="Specialization" value="{{ specialization_filter }}">
+
+      {% if patient_query %}
+        <input type="hidden" name="patient_query" value="{{ patient_query }}">
+      {% endif %}
+
+      <button type="submit">Search</button>
+    </form>
+
+    {% if doctors %}
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Specialization</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for doctor in doctors %}
+            <tr>
+              <td>{{ doctor.name }}</td>
+              <td>{{ doctor.email }}</td>
+              <td>{{ doctor.specialization or 'General' }}</td>
+              <td>{{ doctor.phone or 'N/A' }}</td>
+
+              <td>
+                <span class="badge {{ 'danger' if doctor.is_blacklisted else 'success' }}">
+                  {{ 'Blacklisted' if doctor.is_blacklisted else 'Active' }}
+                </span>
+              </td>
+
+              <td class="table-actions">
+
+                <!-- Edit -->
+                <a href="{{ url_for('edit_doctor', doctor_id=doctor.id) }}">Edit</a>
+
+                <!-- Blacklist / Unblacklist -->
+                <form method="post" action="{{ url_for('update_blacklist', user_id=doctor.id) }}">
+                  <button type="submit">
+                    {{ 'Unblacklist' if doctor.is_blacklisted else 'Blacklist' }}
+                  </button>
+                </form>
+
+                <!-- Remove -->
+                <form method="post"
+                      action="{{ url_for('remove_user', user_id=doctor.id) }}"
+                      onsubmit="return confirm('Remove this doctor permanently?');">
+                  <button type="submit" class="danger">Remove</button>
+                </form>
+
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+    {% else %}
+      <p class="muted">No doctors match your filters.</p>
+    {% endif %}
+  </div>
+
+
+  <!-- PATIENT LOOKUP TABLE -->
+  <div class="card">
+    <div class="card-header">
+      <h3>Patient Lookup</h3>
+    </div>
+
+    <form method="get" class="filters">
+
+      {% if doctor_query %}
+        <input type="hidden" name="doctor_query" value="{{ doctor_query }}">
+      {% endif %}
+
+      {% if specialization_filter %}
+        <input type="hidden" name="specialization_filter" value="{{ specialization_filter }}">
+      {% endif %}
+
+      <input type="text" name="patient_query" placeholder="Search by name, ID, phone, or email" value="{{ patient_query }}">
+      <button type="submit">Search Patients</button>
+    </form>
+
+    {% if patients %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for patient in patients %}
+            <tr>
+              <td>#{{ patient.id }}</td>
+              <td>{{ patient.name }}</td>
+              <td>{{ patient.email }}</td>
+              <td>{{ patient.phone or 'N/A' }}</td>
+
+              <td>
+                <span class="badge {{ 'danger' if patient.is_blacklisted else 'success' }}">
+                  {{ 'Blacklisted' if patient.is_blacklisted else 'Active' }}
+                </span>
+              </td>
+
+              <td class="table-actions">
+                <form method="post" action="{{ url_for('update_blacklist', user_id=patient.id) }}">
+                  <button type="submit">
+                    {{ 'Unblacklist' if patient.is_blacklisted else 'Blacklist' }}
+                  </button>
+                </form>
+
+                <form method="post" action="{{ url_for('remove_user', user_id=patient.id) }}"
+                      onsubmit="return confirm('Remove this patient permanently?');">
+                  <button type="submit" class="danger">Remove</button>
+                </form>
+              </td>
+
+            </tr>
+          {% endfor %}
+        </tbody>
+
+      </table>
+
+    {% else %}
+      <p class="muted">
+        {% if patient_query %}
+          No patients found for "{{ patient_query }}".
+        {% else %}
+          No patients registered yet.
+        {% endif %}
+      </p>
+    {% endif %}
+  </div>
+
+
+  <!-- UPCOMING & PAST APPOINTMENTS -->
+  <div class="grid">
+
+    <!-- UPCOMING -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Upcoming Appointments</h3>
+        <a href="{{ url_for('admin_appointments', scope='upcoming') }}">View all</a>
+      </div>
+
+      {% if upcoming_appointments %}
+        <div class="list">
+          {% for appt in upcoming_appointments %}
+            <div class="list-item">
+              <strong>{{ appt.scheduled_at.strftime('%d %b %Y, %I:%M %p') }}</strong>
+              <span>{{ appt.doctor.name }} → {{ appt.patient.name }}</span>
+              <span class="badge">{{ appt.status.title() }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">No upcoming appointments scheduled.</p>
+      {% endif %}
+    </div>
+
+    <!-- PAST -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Recent Appointments</h3>
+        <a href="{{ url_for('admin_appointments', scope='past') }}">View all</a>
+      </div>
+
+      {% if past_appointments %}
+        <div class="list">
+          {% for appt in past_appointments %}
+            <div class="list-item">
+              <strong>{{ appt.scheduled_at.strftime('%d %b %Y, %I:%M %p') }}</strong>
+              <span>{{ appt.doctor.name }} → {{ appt.patient.name }}</span>
+              <span class="badge">{{ appt.status.title() }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">No past appointments recorded.</p>
+      {% endif %}
+    </div>
+
+  </div>
+
+</section>
+
+{% endblock %}

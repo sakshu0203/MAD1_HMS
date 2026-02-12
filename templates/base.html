@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hospital Management System</title>
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          lavender: "#C4B5FD",
+          lavenderdeep: "#7C3AED",
+          mist: "#F8F7FC",
+        }
+      }
+    }
+  }
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<!--navbar-->
+  <nav class="bg-lavender text-gray-800 px-6 py-4 flex items-center justify-between shadow-sm border-b border-lavenderdeep/20">
+  
+  <!-- Brand -->
+  <a href="{{ url_for('login') }}" class="text-2xl font-semibold tracking-wide hover:text-lavenderdeep transition">
+    HMS
+  </a>
+
+  <!-- Right Side Links -->
+  <div class="flex items-center gap-4">
+
+    {% if session.get('role') %}
+      <span class="bg-white/40 px-3 py-1 rounded-full text-sm text-gray-700">
+        {{ session.get('role').title() }}: {{ session.get('name') }}
+      </span>
+
+      <a href="{{ url_for('logout') }}" class="hover:text-lavenderdeep transition font-medium">
+        Logout
+      </a>
+
+    {% else %}
+      <a href="{{ url_for('login') }}" class="hover:text-lavenderdeep transition font-medium">
+        Login
+      </a>
+      <a href="{{ url_for('user_registration') }}" class="hover:text-lavenderdeep transition font-medium">
+        Register
+      </a>
+    {% endif %}
+
+  </div>
+</nav>
+
+  <!-- FLASH MESSAGE AREA -->
+  <main class="container mx-auto p-6 bg-mist min-h-screen">
+    {% with messages = get_flashed_messages(with_categories=True) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="px-4 py-3 rounded-md mb-4 shadow-sm
+            {% if category == 'success' %} bg-green-100 text-green-700 border border-green-300 
+            {% elif category == 'error' %} bg-red-100 text-red-700 border border-red-300
+            {% else %} bg-lavender/30 text-lavenderdeep border border-lavender/50 
+            {% endif %}">
+  {{ message }}
+</div>
+
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+</body>
+</html>

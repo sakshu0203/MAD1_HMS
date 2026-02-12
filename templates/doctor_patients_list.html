@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="dashboard">
+  <header>
+    <h2>My Patients</h2>
+    <a class="button" href="{{ url_for('doctor_dashboard') }}">&larr; Back to Dashboard</a>
+  </header>
+
+  <div class="card">
+    <form method="get" class="filters">
+      <input type="text" name="search" placeholder="Search by name, email, or phone" value="{{ search_query }}">
+      <button type="submit">Search</button>
+    </form>
+
+    {% if patients %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Age</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for patient in patients %}
+            <tr>
+              <td>#{{ patient.id }}</td>
+              <td><strong>{{ patient.name }}</strong></td>
+              <td>{{ patient.email }}</td>
+              <td>{{ patient.phone or 'N/A' }}</td>
+              <td>{{ patient.age or 'N/A' }}</td>
+              <td class="table-actions">
+                <a href="{{ url_for('doctor_patient_history', patient_id=patient.id) }}">View History</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">
+        {% if search_query %}
+          No patients found matching "{{ search_query }}".
+        {% else %}
+          No patients found.
+        {% endif %}
+      </p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

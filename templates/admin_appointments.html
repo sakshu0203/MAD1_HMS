@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="dashboard">
+
+  <header class="flex-between">
+    <h2>Appointments</h2>
+    <a class="button" href="{{ url_for('admin_dashboard') }}">&larr; Back to Dashboard</a>
+  </header>
+
+  <div class="card">
+
+    <!-- Filters Section -->
+    <form method="get" class="filters">
+
+      <label>
+        <span class="muted">Timeline</span>
+        <select name="scope" required>
+          <option value="upcoming" {% if scope == "upcoming" %}selected{% endif %}>Upcoming</option>
+          <option value="past" {% if scope == "past" %}selected{% endif %}>Past</option>
+        </select>
+      </label>
+
+      <label>
+        <span class="muted">Status</span>
+        <select name="status">
+          <option value="">All statuses</option>
+          {% for status in statuses %}
+            <option value="{{ status }}"
+              {% if status_filter == status %}selected{% endif %}>
+              {{ status.title() }}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        <span class="muted">Doctor ID</span>
+        <input type="text" name="doctor_id" value="{{ doctor_id }}" placeholder="e.g. 3">
+      </label>
+
+      <label>
+        <span class="muted">Patient ID</span>
+        <input type="text" name="patient_id" value="{{ patient_id }}" placeholder="e.g. 12">
+      </label>
+
+      <button type="submit">Apply Filters</button>
+    </form>
+
+    <!-- Table Section -->
+    {% if appointments %}
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date & Time</th>
+            <th>Doctor</th>
+            <th>Patient</th>
+            <th>Status</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for appt in appointments %}
+            <tr>
+              <td>{{ appt.id }}</td>
+
+              <td>
+                {{ appt.scheduled_at.strftime('%d %b %Y, %I:%M %p') }}
+              </td>
+
+              <td>
+                {{ appt.doctor.name }}
+                <span class="muted">(#{{ appt.doctor_id }})</span>
+              </td>
+
+              <td>
+                {{ appt.patient.name }}
+                <span class="muted">(#{{ appt.patient_id }})</span>
+              </td>
+
+              <td>
+                <span class="badge">{{ appt.status.title() }}</span>
+              </td>
+
+              <td>
+                {{ appt.reason or 'N/A' }}
+                {% if appt.notes %}
+                  <div class="muted small">{{ appt.notes }}</div>
+                {% endif %}
+              </td>
+
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+    {% else %}
+      <p class="muted">No appointments match your filters.</p>
+    {% endif %}
+
+  </div>
+
+</section>
+
+{% endblock %}

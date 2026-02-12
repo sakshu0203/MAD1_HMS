@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="dashboard">
+  <header>
+    <h2>Manage Availability</h2>
+    <a class="button" href="{{ url_for('doctor_dashboard') }}">&larr; Back to Dashboard</a>
+  </header>
+
+  <!-- Add/Update Availability Form -->
+  <div class="card">
+    <h3>Next 7 Days Schedule</h3>
+    <p class="muted">Set your availability for the next 7 days. Only dates from today onwards can be set.</p>
+
+    <form method="post" action="{{ url_for('doctor_update_availability') }}" class="availability-form">
+      <div class="form-group">
+        <label>Date
+          <input type="date" name="date" min="{{ today.strftime('%Y-%m-%d') }}" max="{{ end_date.strftime('%Y-%m-%d') }}" required>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Start Time
+          <input type="time" name="start_time" required>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>End Time
+          <input type="time" name="end_time" required>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <input type="checkbox" name="is_available" value="1" checked> Available
+        </label>
+      </div>
+
+      <button type="submit">Add/Update Availability</button>
+    </form>
+  </div>
+
+  <!-- Display Current Availability -->
+  <div class="card">
+    <h3>Current Availability</h3>
+    {% if availability %}
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for avail in availability %}
+            <tr>
+              <td>{{ avail.date.strftime('%d %b %Y') }}</td>
+              <td>{{ avail.start_time.strftime('%I:%M %p') }}</td>
+              <td>{{ avail.end_time.strftime('%I:%M %p') }}</td>
+              <td>
+                <span class="badge {% if avail.is_available %}success{% else %}danger{% endif %}">
+                  {% if avail.is_available %}Available{% else %}Unavailable{% endif %}
+                </span>
+              </td>
+              <td>
+                <form method="post" action="{{ url_for('doctor_update_availability') }}" style="display: inline;">
+                  <input type="hidden" name="date" value="{{ avail.date.strftime('%Y-%m-%d') }}">
+                  <input type="hidden" name="start_time" value="{{ avail.start_time.strftime('%H:%M') }}">
+                  <input type="hidden" name="end_time" value="{{ avail.end_time.strftime('%H:%M') }}">
+                  <input type="hidden" name="is_available" value="0">
+                  <button type="submit" class="danger">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No availability set. Add your schedule above.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

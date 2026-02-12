@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="dashboard">
+  <header>
+    <h2>My Profile</h2>
+  </header>
+
+  <div class="card">
+    <form method="post" action="{{ url_for('patient_profile') }}">
+      <label>Name
+        <input type="text" name="name" value="{{ user.name }}" required>
+      </label>
+      <label>Phone
+        <input type="text" name="phone" value="{{ user.phone or '' }}">
+      </label>
+      <label>Age
+        <input type="text" name="age" value="{{ user.age or '' }}">
+      </label>
+      <label>New password (leave blank to keep current)
+        <input type="password" name="password">
+      </label>
+      <button type="submit">Update Profile</button>
+    </form>
+    <p><a href="{{ url_for('patient_dashboard') }}">Back to dashboard</a></p>
+  </div>
+</section>
+{% endblock %}
